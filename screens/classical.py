@@ -1,6 +1,7 @@
 from core.menu import Menu 
 from core.menu_item import MenuItem
 
+from screens.double_transposition import DoubleTranspositionCipherScreen
 from screens.substitution import SubstitutionCipherScreen
 
 
@@ -11,6 +12,6 @@ class ClassicalCryptographyScreen:
             "Classical Cryptography",
             [
                 MenuItem("Substitution Cipher", target = SubstitutionCipherScreen),
-                MenuItem("Double Transposition")
+                MenuItem("Double Transposition", target = DoubleTranspositionCipherScreen)
             ]
         )

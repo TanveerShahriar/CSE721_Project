@@ -2,6 +2,8 @@ from string import ascii_lowercase
 
 from blessed import Terminal
 
+from core.analysis import format_frequency_analysis
+
 
 class SubstitutionCipherScreen:
 
@@ -37,6 +39,10 @@ class SubstitutionCipherScreen:
         print()
         print("Result:")
         print(self.result or "")
+        print()
+        print("Frequency Analysis:")
+        for line in format_frequency_analysis(self.text):
+            print(line)
         print()
         print(self.status)
 
