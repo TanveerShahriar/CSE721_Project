@@ -25,7 +25,7 @@ class Menu:
         print("↑ ↓ = Move")
         print("Enter = Open")
         print("Esc = Back")
-        print("Q/q = quit")
+        print("CTRL + q = quit")
     
     def move_up(self):
         if self.selected > 0:
