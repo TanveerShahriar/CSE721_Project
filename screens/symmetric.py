@@ -1,6 +1,8 @@
 from core.menu import Menu 
 from core.menu_item import MenuItem
 
+from screens.des import DESCryptographyScreen
+
 
 class SymmetricKeyCryptographyScreen:
 
@@ -8,7 +10,7 @@ class SymmetricKeyCryptographyScreen:
         self.menu = Menu(
             "Symmetric Key Cryptography",
             [
-                MenuItem("DES"),
+                MenuItem("DES", target = DESCryptographyScreen),
                 MenuItem("AES")
             ]
         )
