@@ -36,13 +36,13 @@ class ECCCryptographyScreen:
         print("Tab/Up/Down = move   Backspace = delete   Esc = back")
         print()
 
-        # Domain parameter fields (0-5)
+        # Domain parameter fields (focus 0-5)
         print(self.term.bold("Domain Parameters:"))
         for i in range(6):
             print(self._field_text(i, self.FIELD_LABELS[i], self.fields[i]))
         print()
 
-        # Buttons: List All Points (6), Generate Keys (7)
+        # Buttons: List All Points (focus 6), Generate Keys (focus 7)
         print(
             self._button_text(6, "List All Points") + "   "
             + self._button_text(7, "Generate Keys")
@@ -53,7 +53,7 @@ class ECCCryptographyScreen:
         if self.points_output:
             print(self.term.bold(f"All Points on Curve ({len(self.points_output)} total):"))
             line = ""
-            for i, pt in enumerate(self.points_output):
+            for pt in self.points_output:
                 entry = str(pt)
                 if len(line) + len(entry) + 4 > self.term.width:
                     print(line)
@@ -71,12 +71,12 @@ class ECCCryptographyScreen:
             print(self.keygen_output)
             print()
 
-        # ECDH section
+        # ECDH section (focus 8-9 for fields, focus 10 for button)
         print(self.term.bold("Elliptic Curve Diffie-Hellman Key Exchange:"))
-        for i in range(6, 8):
-            print(self._field_text(i, self.FIELD_LABELS[i], self.fields[i]))
+        print(self._field_text(8, self.FIELD_LABELS[6], self.fields[6]))
+        print(self._field_text(9, self.FIELD_LABELS[7], self.fields[7]))
         print()
-        print(self._button_text(8, "Compute Shared Key"))
+        print(self._button_text(10, "Compute Shared Key"))
         print()
 
         if self.ecdh_output:
@@ -88,22 +88,24 @@ class ECCCryptographyScreen:
 
     def handle_key(self, key):
         if key.name == "KEY_TAB":
-            self.focus = (self.focus + 1) % 9
+            self.focus = (self.focus + 1) % 11
             return
 
         if key.name == "KEY_UP":
-            self.focus = (self.focus - 1) % 9
+            self.focus = (self.focus - 1) % 11
             return
 
         if key.name == "KEY_DOWN":
-            self.focus = (self.focus + 1) % 9
+            self.focus = (self.focus + 1) % 11
             return
 
-        # Input fields: 0-5 (domain params) and 6-7 (ECDH keys) mapped to fields indices
-        field_indices = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7}
+        # Mapping of focus index to field index:
+        # Focus 0..5 -> fields[0..5]
+        # Focus 8..9 -> fields[6..7]
+        focus_to_field = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 8: 6, 9: 7}
 
-        if self.focus in field_indices:
-            self._handle_text_input(key, field_indices[self.focus])
+        if self.focus in focus_to_field:
+            self._handle_text_input(key, focus_to_field[self.focus])
         else:
             self._handle_action(key)
 
@@ -111,7 +113,7 @@ class ECCCryptographyScreen:
         if key.name in {"KEY_BACKSPACE", "KEY_DELETE"}:
             self.fields[field_index] = self.fields[field_index][:-1]
         elif key.name in {"KEY_ENTER", "KEY_RETURN"} or key == "\n":
-            self.focus = (self.focus + 1) % 9
+            self.focus = (self.focus + 1) % 11
         else:
             character = str(key)
             if len(character) == 1 and character.isprintable():
@@ -129,14 +131,18 @@ class ECCCryptographyScreen:
                 self._list_all_points()
             elif self.focus == 7:
                 self._generate_keys()
-            elif self.focus == 8:
+            elif self.focus == 10:
                 self._ecdh()
 
-    def _build_curve(self):
+    def _build_curve(self, require_generator=True):
         try:
             p = int(self.fields[0])
             a = int(self.fields[1])
             b = int(self.fields[2])
+
+            if not require_generator:
+                return EllipticCurve(p, a, b)
+
             gx = int(self.fields[3])
             gy = int(self.fields[4])
             n = int(self.fields[5])
@@ -144,7 +150,7 @@ class ECCCryptographyScreen:
             curve = EllipticCurve(p, a, b, G, n)
 
             if not curve.is_on_curve(G):
-                self.status = "Generator point G is not on the curve."
+                self.status = f"Generator point G=({gx},{gy}) is not on the curve y^2 = x^3 + {a}x + {b} (mod {p})."
                 return None
 
             return curve
@@ -153,7 +159,7 @@ class ECCCryptographyScreen:
             return None
 
     def _list_all_points(self):
-        curve = self._build_curve()
+        curve = self._build_curve(require_generator=False)
         if curve is None:
             return
 
@@ -163,12 +169,13 @@ class ECCCryptographyScreen:
                 return
 
             self.points_output = curve.list_all_points()
-            self.status = f"Found {len(self.points_output)} points on the curve (including point at infinity)."
+            self.fields[5] = str(len(self.points_output))
+            self.status = f"Found {len(self.points_output)} points on the curve (including point at infinity). Updated Order n to {len(self.points_output)}."
         except Exception as error:
             self.status = f"Error: {error}"
 
     def _generate_keys(self):
-        curve = self._build_curve()
+        curve = self._build_curve(require_generator=True)
         if curve is None:
             return
 
@@ -180,7 +187,7 @@ class ECCCryptographyScreen:
             self.status = f"Key generation failed: {error}"
 
     def _ecdh(self):
-        curve = self._build_curve()
+        curve = self._build_curve(require_generator=True)
         if curve is None:
             return
 
