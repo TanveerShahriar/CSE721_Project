@@ -1,6 +1,9 @@
 from core.menu import Menu 
 from core.menu_item import MenuItem
 
+from screens.ecc import ECCCryptographyScreen
+from screens.rsa import RSACryptographyScreen
+
 
 class PublicKeyCryptographyScreen:
 
@@ -8,7 +11,7 @@ class PublicKeyCryptographyScreen:
         self.menu = Menu(
             "Public Key Cryptography",
             [
-                MenuItem("RSA"),
-                MenuItem("ECC")
+                MenuItem("RSA", target=RSACryptographyScreen),
+                MenuItem("ECC", target=ECCCryptographyScreen)
             ]
         )
