@@ -3,26 +3,6 @@ def _column_order(key):
     return [index for index, _ in sorted(indexed_key, key=lambda item: (item[1].casefold(), item[0]))]
 
 
-def _column_lengths(text_length, column_count):
-    if column_count <= 0:
-        return []
-
-    rows = (text_length + column_count - 1) // column_count
-    remainder = text_length % column_count
-
-    if remainder == 0:
-        return [rows] * column_count
-
-    lengths = []
-    for column_index in range(column_count):
-        if column_index < remainder:
-            lengths.append(rows)
-        else:
-            lengths.append(rows - 1)
-
-    return lengths
-
-
 def double_transposition_encrypt(text, first_key, second_key):
     row_count = len(first_key)
     column_count = len(second_key)
