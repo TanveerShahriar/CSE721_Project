@@ -23,46 +23,6 @@ def _column_lengths(text_length, column_count):
     return lengths
 
 
-def columnar_transposition_encrypt(text, key):
-    if not key:
-        raise ValueError("A permutation key is required.")
-
-    column_count = len(key)
-    order = _column_order(key)
-    output = []
-
-    for column_index in order:
-        output.extend(text[position] for position in range(column_index, len(text), column_count))
-
-    return "".join(output)
-
-
-def columnar_transposition_decrypt(text, key):
-    if not key:
-        raise ValueError("A permutation key is required.")
-
-    column_count = len(key)
-    order = _column_order(key)
-    lengths = _column_lengths(len(text), column_count)
-    columns = [""] * column_count
-    cursor = 0
-
-    for column_index in order:
-        column_length = lengths[column_index]
-        columns[column_index] = text[cursor:cursor + column_length]
-        cursor += column_length
-
-    rows = max((len(column) for column in columns), default=0)
-    output = []
-
-    for row_index in range(rows):
-        for column_index in range(column_count):
-            if row_index < len(columns[column_index]):
-                output.append(columns[column_index][row_index])
-
-    return "".join(output)
-
-
 def double_transposition_encrypt(text, first_key, second_key):
     row_count = len(first_key)
     column_count = len(second_key)
