@@ -44,14 +44,6 @@ def double_transposition_decrypt(text, first_key, second_key):
 
     row_order = _column_order(first_key)
     column_order = _column_order(second_key)
-    inverse_row_order = [0] * row_count
-    inverse_column_order = [0] * column_count
-
-    for permutation_index, original_index in enumerate(row_order):
-        inverse_row_order[original_index] = permutation_index
-
-    for permutation_index, original_index in enumerate(column_order):
-        inverse_column_order[original_index] = permutation_index
 
     output = []
 
